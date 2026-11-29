@@ -1,0 +1,37 @@
+# Strictly exclude ALL copyrighted ROMs, saves, save states, and build outputs
+*.gba
+*.nds
+*.sfc
+*.smc
+*.iso
+*.bin
+*.sav
+*.ss*
+*.srm
+*.dec
+*.bp
+*.ct
+*.zip
+*.7z
+*.rar
+
+# Directories containing base ROMs, third-party tools, reference patches, and intermediate builds
+roms/
+build/
+patches/
+tools/
+sources/
+images/
+docs/6491readme-*
+docs/wayback-*
+docs/rhdn-6491-*
+docs/KlonoaHeroesPatcher-README.md
+assets/PixelAE-Regular.ttf
+assets/NotoSansArabic.ttf
+
+# Python / OS caches
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+Thumbs.db

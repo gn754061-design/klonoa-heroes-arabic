@@ -1,0 +1,42 @@
+# Unified Game Boy localization sandbox with mGBA 0.10.5 (latest).
+FROM g2-sandbox
+
+USER root
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update -qq && \
+    apt-get install -y -qq --no-install-recommends \
+      libgtk-3-0 xauth x11-xserver-utils ca-certificates openbox \
+      libegl1 libgles2 libxkbcommon-x11-0 && \
+    rm -rf /var/lib/apt/lists/*
+
+# --- mGBA 0.10.5 from official AppImage (self-contained, extracted without FUSE) ---
+COPY tools/mgba-0.10.5/mgba-appimage /opt/mgba-appimage
+RUN chmod +x /opt/mgba-appimage && \
+    mkdir -p /opt/mgba105 && cd /opt/mgba105 && \
+    /opt/mgba-appimage --appimage-extract >/dev/null 2>&1 && \
+    printf '%s\n' '#!/bin/bash' \
+      'export LD_LIBRARY_PATH=/opt/mgba105/squashfs-root/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}' \
+      'exec /opt/mgba105/squashfs-root/usr/bin/mgba-qt "$@"' \
+      > /usr/local/bin/mgba && chmod +x /usr/local/bin/mgba && \
+    mgba --version
+
+# --- .NET 10 + flips + free Arabic font ---
+ENV DOTNET_ROOT=/usr/share/dotnet
+ENV PATH="/usr/local/bin:${DOTNET_ROOT}:${PATH}"
+RUN python3 -c "import urllib.request; urllib.request.urlretrieve('https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-linux-x64.tar.gz','/tmp/dotnet.tgz')" && \
+    mkdir -p /usr/share/dotnet && \
+    tar -xzf /tmp/dotnet.tgz -C /usr/share/dotnet && \
+    rm -f /tmp/dotnet.tgz && ln -sf /usr/share/dotnet/dotnet /usr/bin/dotnet
+
+COPY tools/KlonoaBytePairEncoder/KlonoaBytePairEncoder-main /opt/BytePair
+COPY tools/BinarySerializer.Klonoa /opt/BytePair/submodules/BinarySerializer.Klonoa
+COPY tools/BinarySerializer /opt/BytePair/submodules/BinarySerializer
+RUN sed -i 's/<TargetFramework>net6.0<\/TargetFramework>/<TargetFramework>net10.0<\/TargetFramework>/' \
+      /opt/BytePair/src/KlonoaBytePairEncoder.csproj && \
+    dotnet build /opt/BytePair/src/KlonoaBytePairEncoder.csproj -c Release -v q
+
+COPY tools/flips-linux/flips /usr/local/bin/flips
+COPY assets/NotoSansArabic.ttf /opt/fonts/NotoSansArabic.ttf
+
+WORKDIR /sandbox
+CMD ["/bin/bash"]

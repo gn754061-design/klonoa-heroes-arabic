@@ -1,0 +1,23 @@
+FROM kh-builder
+
+USER root
+ENV DEBIAN_FRONTEND=noninteractive
+ENV DOTNET_ROOT=/usr/share/dotnet
+ENV PATH="${DOTNET_ROOT}:${PATH}"
+RUN apt-get update -qq && \
+    apt-get install -y -qq --no-install-recommends curl xauth unzip ca-certificates libgtk-3-0 && \
+    rm -rf /var/lib/apt/lists/* && \
+    curl -fsSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh && \
+    bash /tmp/dotnet-install.sh --channel 10.0 --install-dir /usr/share/dotnet && \
+    ln -sf /usr/share/dotnet/dotnet /usr/bin/dotnet
+
+COPY tools/KlonoaBytePairEncoder/KlonoaBytePairEncoder-main /opt/BytePair
+COPY tools/BinarySerializer.Klonoa /opt/BytePair/submodules/BinarySerializer.Klonoa
+COPY tools/BinarySerializer /opt/BytePair/submodules/BinarySerializer
+
+RUN sed -i 's/<TargetFramework>net6.0<\/TargetFramework>/<TargetFramework>net10.0<\/TargetFramework>/' \
+      /opt/BytePair/src/KlonoaBytePairEncoder.csproj && \
+    dotnet build /opt/BytePair/src/KlonoaBytePairEncoder.csproj -c Release -v q
+
+WORKDIR /sandbox
+CMD ["/bin/bash"]
