@@ -23,3 +23,15 @@ SOFTWARE.
 ---
 Note: The Rooyin Arabic font included in `assets/` is licensed under the SIL Open Font License 1.1 (`assets/Rooyin-OFL.txt`).
 No copyrighted game ROM data, graphics, audio, or source text from Namco / Bandai Namco Entertainment is included in this repository.
+
+---
+THIRD-PARTY & COPYRIGHT DISCLAIMER:
+The license above applies ONLY to the original scripts, build tooling,
+documentation, and original Arabic translation/font contributions created by
+this project (unless a separate license such as SIL OFL 1.1 is noted for a
+specific font file).
+
+All original game titles, trademarks, artwork, music, code, and game data
+remain the exclusive property of their respective copyright holders.
+This repository contains NO copyrighted ROM, ISO, BIOS, or original game
+binaries, and does not distribute original commercial game script dumps.
